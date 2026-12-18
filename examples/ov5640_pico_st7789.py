@@ -12,11 +12,13 @@ appropriately.
 Remember to take the lens cap off!
 """
 
+import sys
 import time
 
 import board
 import busio
 import digitalio
+import supervisor
 from adafruit_ov7670 import OV7670, OV7670_SIZE_DIV1, OV7670_SIZE_DIV16
 from adafruit_st7789 import ST7789
 from displayio import (
@@ -30,10 +32,17 @@ from displayio import (
 )
 
 # Set up the display (You must customize this block for your display!)
-release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 spi = busio.SPI(clock=board.GP2, MOSI=board.GP3)
 display_bus = FourWire(spi, command=board.GP0, chip_select=board.GP1, reset=None)
 display = ST7789(display_bus, width=240, height=240, rowstart=80, rotation=270)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 
 # Ensure the camera is shut down, so that it releases the SDA/SCL lines,
