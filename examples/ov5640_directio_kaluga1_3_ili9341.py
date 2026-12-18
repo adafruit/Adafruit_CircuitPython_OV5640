@@ -17,6 +17,7 @@ the one which usually uses rotation=90 to get a landscape display.
 """
 
 import struct
+import sys
 
 import board
 import busdisplay
@@ -24,6 +25,7 @@ import busio
 import digitalio
 import displayio
 import fourwire
+import supervisor
 from adafruit_ticks import ticks_less, ticks_ms
 
 import adafruit_ov5640
@@ -31,8 +33,11 @@ import adafruit_ov5640
 # Set to True to enable the various effects & exposure modes to be tested
 test_effects = False
 
-# Release any resources currently in use for the displays
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 state = digitalio.DigitalInOut(board.IO4)
 state.switch_to_output(True)
@@ -72,6 +77,9 @@ _INIT_SEQUENCE = (
 )
 
 display = busdisplay.BusDisplay(display_bus, _INIT_SEQUENCE, width=320, height=240)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 bus = busio.I2C(scl=board.CAMERA_SIOC, sda=board.CAMERA_SIOD)
 cam = adafruit_ov5640.OV5640(

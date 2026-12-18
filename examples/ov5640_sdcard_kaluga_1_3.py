@@ -21,6 +21,7 @@ Press the "Record" button on the audio daughterboard to take a photo.
 """
 
 import os
+import sys
 import time
 
 import adafruit_ili9341
@@ -32,11 +33,15 @@ import fourwire
 import neopixel
 import sdcardio
 import storage
+import supervisor
 
 import adafruit_ov5640
 
-# Release any resources currently in use for the displays
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 spi = busio.SPI(MOSI=board.LCD_MOSI, clock=board.LCD_CLK)
 display_bus = fourwire.FourWire(
     spi,
@@ -46,6 +51,9 @@ display_bus = fourwire.FourWire(
     baudrate=80_000_000,
 )
 display = adafruit_ili9341.ILI9341(display_bus, width=320, height=240, rotation=90)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 V_MODE = 1.98
 V_RECORD = 2.41
