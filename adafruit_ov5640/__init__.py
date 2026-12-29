@@ -1229,8 +1229,7 @@ class OV5640(_SCCB16CameraBase):
         """Return the size of capture buffer to use with current resolution & colorspace settings"""
         if self.colorspace == OV5640_COLOR_JPEG:
             # Detailed scenes can exceed the quality-based estimate (issue #26),
-            pixels = self.width * self.height
-          
+            pixels = self.width * self.height          
             return max(pixels // 5, 2 * (pixels // self.quality))
         if self.colorspace == OV5640_COLOR_GRAYSCALE:
             return self.width * self.height
