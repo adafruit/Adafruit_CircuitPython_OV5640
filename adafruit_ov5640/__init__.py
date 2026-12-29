@@ -1209,7 +1209,7 @@ class OV5640(_SCCB16CameraBase):
         self._write_register(_OV5640_CMD_PARA4, step)
         self._send_autofocus_command(_OV5640_CMD_AF_SET_VCM_STEP, "set vcm step")
 
-    def capture(self, buf: Union[bytearray, memoryview]) -> None:
+    def capture(self, buf: Union[bytearray, memoryview]) -> Optional[memoryview]:
         """Capture an image into the buffer.
 
         Args:
@@ -1228,9 +1228,9 @@ class OV5640(_SCCB16CameraBase):
     def capture_buffer_size(self) -> int:
         """Return the size of capture buffer to use with current resolution & colorspace settings"""
         if self.colorspace == OV5640_COLOR_JPEG:
-            #  This is somewhat arbirary but seems to work for a wide range of JPEG images
-            #  the user can chose to further scale the buffer in the user code  if necessary
-            return 2 * (self.width * self.height // self.quality)
+            # Detailed scenes can exceed the quality-based estimate (issue #26),
+            pixels = self.width * self.height
+            return max(pixels // 5, 2 * (pixels // self.quality))
         if self.colorspace == OV5640_COLOR_GRAYSCALE:
             return self.width * self.height
         return self.width * self.height * 2

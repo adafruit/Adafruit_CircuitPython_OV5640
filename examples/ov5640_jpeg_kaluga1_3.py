@@ -75,7 +75,7 @@ cam.quality = 5
 b = bytearray(cam.capture_buffer_size)
 print(f"Capturing jpeg image of up to {len(b)} bytes")
 jpeg = cam.capture(b)
-
+assert jpeg is not None, "JPEG truncated; use a larger capture buffer"
 print(f"Captured {len(jpeg)} bytes of jpeg data")
 try:
     print(end="Writing to internal storage (this is SLOW)")
